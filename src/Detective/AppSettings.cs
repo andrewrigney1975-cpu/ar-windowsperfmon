@@ -37,9 +37,15 @@ public sealed class AppSettings
     /// <summary>Processes page column widths in DIPs, keyed by ProcessColumn name (Name fills the rest).</summary>
     public Dictionary<string, double> ProcessColumnWidths { get; set; } = new();
 
-    public int Width { get; set; } = 1280;
+    /// <summary>Window size in DIPs.</summary>
+    public int Width { get; set; } = 863;
 
-    public int Height { get; set; } = 900;
+    public int Height { get; set; } = 2119;
+
+    /// <summary>Window's top-left corner in physical screen pixels (virtual-screen coordinates).</summary>
+    public int X { get; set; } = 2984;
+
+    public int Y { get; set; }
 
     /// <summary>False in snapshot mode so diagnostic runs never overwrite the user's settings.</summary>
     [JsonIgnore]

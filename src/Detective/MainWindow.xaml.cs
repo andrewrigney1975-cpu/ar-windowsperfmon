@@ -44,10 +44,13 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Detective.ico"));
-        // Settings hold the size in DIPs so the window opens at the same visual size on any display scale.
-        double scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
+        // Settings hold the size in DIPs so the window opens at the same visual size on any display scale,
+        // scaled by the DPI of the monitor the saved position lands on.
+        var position = new PointInt32(_settings.X, _settings.Y);
+        double scale = DpiAt(position) / 96.0;
         var (width, height) = SnapshotMode.Size ?? (_settings.Width, _settings.Height);
-        AppWindow.Resize(new SizeInt32((int)(width * scale), (int)(height * scale)));
+        AppWindow.MoveAndResize(new RectInt32(position.X, position.Y, (int)(width * scale), (int)(height * scale)));
+        // A monitor that has since been unplugged or rearranged puts the window back on the nearest one.
         FitToWorkArea();
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
@@ -91,6 +94,21 @@ public sealed partial class MainWindow : Window
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromPoint(PointInt32 pt, uint flags);
+
+    [System.Runtime.InteropServices.DllImport("shcore.dll")]
+    private static extern int GetDpiForMonitor(IntPtr monitor, int dpiType, out uint dpiX, out uint dpiY);
+
+    /// <summary>Effective DPI of the monitor nearest a screen point.</summary>
+    private static uint DpiAt(PointInt32 point)
+    {
+        const uint MonitorDefaultToNearest = 2;
+        const int MdtEffectiveDpi = 0;
+        IntPtr monitor = MonitorFromPoint(point, MonitorDefaultToNearest);
+        return GetDpiForMonitor(monitor, MdtEffectiveDpi, out uint dpi, out _) == 0 && dpi > 0 ? dpi : 96;
+    }
 
     private void OnSnapshot(Snapshot snapshot)
     {
@@ -281,6 +299,8 @@ public sealed partial class MainWindow : Window
             double scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
             _settings.Width = (int)(AppWindow.Size.Width / scale);
             _settings.Height = (int)(AppWindow.Size.Height / scale);
+            _settings.X = AppWindow.Position.X;
+            _settings.Y = AppWindow.Position.Y;
         }
         _settings.Save();
         _sampler.Dispose();
