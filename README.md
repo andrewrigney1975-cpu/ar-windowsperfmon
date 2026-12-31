@@ -28,7 +28,7 @@ The summary strip along the bottom holds a small chart for every item. Click one
 
 ## Download
 
-Get `Detective-win-x64.zip` from the [latest release](https://github.com/andrewrigney1975-cpu/ar-windowsperfmon/releases/latest), extract it anywhere, and run `Detective.exe`. The .NET runtime and Windows App SDK are included, so nothing else needs installing. It runs as a standard user.
+Get `Detective-win-x64.zip` from the [latest release](https://github.com/andrewrigney1975-cpu/ar-windowsperfmon/releases/latest), extract it anywhere, and run `Detective.exe`. The .NET runtime and Windows App SDK are included, so nothing else needs installing. On an administrator account Windows asks for permission (UAC) at each launch, because Detective runs elevated there; on a standard account it runs without a prompt, but network use per process isn't available.
 
 **Requirements:** Windows 10 version 2004 (build 19041) or later, 64-bit x64. Built and tested on Windows 11.
 
